@@ -1,6 +1,6 @@
 @php
     $fieldClass = 'w-full rounded-lg border border-burgundy-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-burgundy-500 focus:ring-2 focus:ring-burgundy-200';
-    $tabs = ['info' => 'Info', 'evidence' => 'Evidence', 'review' => 'Review', 'comments' => 'Komentar', 'history' => 'Histori'];
+    $tabs = ['info' => 'Info', 'evidence' => 'Evidence', 'review' => 'Keputusan', 'comments' => 'Komentar', 'history' => 'Histori'];
 @endphp
 
 <div
