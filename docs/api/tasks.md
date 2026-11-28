@@ -194,13 +194,13 @@ KPI kartu **Ringkasan Tugas**. Untuk Tasklist kirim `scope=tasklist` dan `task_s
 
 | Kartu | Arti |
 |---|---|
-| Total Tasks (`total_tasks`) | Semua tugas sesuai filter |
-| Completed (`completed`) | Status Done |
-| Unfinished (`unfinished`) | Belum Done |
-| Overdue (`overdue`) | Tanggal & jam deadline lewat, belum Done |
-| Due Today (`due_today`) | Deadline hari ini, jamnya belum lewat |
+| Total Tugas (`total_tasks`) | Semua tugas sesuai filter |
+| Selesai (`completed`) | Status Done |
+| Belum Selesai (`unfinished`) | Belum Done |
+| Terlambat (`overdue`) | Tanggal & jam deadline lewat, belum Done |
+| Jatuh Tempo Hari Ini (`due_today`) | Deadline hari ini, jamnya belum lewat |
 | Urgent (`urgent`) | Prioritas Urgent yang belum Done |
-| Completion Rate (`completion_rate`) | Completed ÷ Total × 100, dua desimal |
+| Tingkat Penyelesaian (`completion_rate`) | Selesai ÷ Total × 100, dua desimal |
 
 ## `GET /api/tasks/create-options`
 

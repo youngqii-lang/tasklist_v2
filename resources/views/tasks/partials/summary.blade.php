@@ -1,11 +1,11 @@
 @php
     $primaryMetrics = [
-        'total' => ['Total Tasks', 'text-slate-900', 'Semua tugas yang sesuai filter.'],
-        'completed' => ['Completed', 'text-emerald-700', 'Tugas berstatus Done.'],
-        'unfinished' => ['Unfinished', 'text-slate-900', 'Tugas yang belum Done.'],
-        'overdue' => ['Overdue', 'text-red-700', 'Tanggal & jam deadline sudah lewat, belum Done.'],
-        'due_today' => ['Due Today', 'text-amber-700', 'Deadline hari ini dan jamnya belum lewat.'],
-        'urgent' => ['Urgent', 'text-red-700', 'Prioritas Urgent yang belum Done.'],
+        'total' => ['Total Tugas', 'text-slate-900', 'Semua tugas yang sesuai filter.'],
+        'completed' => ['Selesai', 'text-emerald-700', 'Tugas yang sudah selesai (Done).'],
+        'unfinished' => ['Belum Selesai', 'text-slate-900', 'Tugas yang belum selesai (belum Done).'],
+        'overdue' => ['Terlambat', 'text-red-700', 'Tanggal & jam deadline sudah lewat, belum selesai.'],
+        'due_today' => ['Jatuh Tempo Hari Ini', 'text-amber-700', 'Deadline hari ini dan jamnya belum lewat.'],
+        'urgent' => ['Urgent', 'text-red-700', 'Prioritas Urgent yang belum selesai.'],
     ];
 @endphp
 
@@ -46,8 +46,8 @@
 
         <div class="col-span-2 flex flex-col rounded-2xl bg-white p-4 shadow-sm ring-1 ring-burgundy-100 sm:col-span-3 lg:col-span-4 xl:col-span-1">
             <div class="flex items-center justify-between gap-1">
-                <p class="text-xs font-medium text-slate-500">Completion Rate</p>
-                <span class="text-slate-300" title="Completed ÷ Total Tasks × 100" aria-hidden="true">
+                <p class="text-xs font-medium text-slate-500">Tingkat Penyelesaian</p>
+                <span class="text-slate-300" title="Selesai ÷ Total Tugas × 100" aria-hidden="true">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-3.5"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
                 </span>
             </div>
@@ -57,7 +57,7 @@
             </div>
             <p class="mt-1.5 text-[11px] leading-snug text-slate-500">
                 <span x-text="(summary.data?.metrics.completed ?? 0) + ' dari ' + (summary.data?.metrics.total ?? 0) + ' tugas selesai'"></span>
-                <span class="block text-slate-400">Completed ÷ Total × 100</span>
+                <span class="block text-slate-400">Selesai ÷ Total × 100</span>
             </p>
         </div>
     </div>

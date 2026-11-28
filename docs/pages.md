@@ -17,7 +17,7 @@ Halaman di-render dengan Blade. Data interaktif (Tasklist, Chat, Calendar) diamb
 Urutan bagian atas: judul + tombol **Create Agenda** (Admin/Manager/Supervisor) dan **Create Task** → tab **Semua Tugas / Tugas Saya** → tab **Board / Table / Timeline / Calendar** → panel **Filter** → **Ringkasan Tugas**.
 
 - **Filter**: Cari judul, Divisi, PIC, Prioritas, Status, lalu *Filter tanggal* (Dasar tanggal + Periode). Badge "N aktif" menunjukkan jumlah filter aktif; **Reset Filter** mengosongkan semuanya. Filter tersimpan di URL.
-- **Ringkasan Tugas**: kartu Total, Completed, Unfinished, Overdue, Due Today, Urgent, Completion Rate, masing-masing dengan keterangan dan ikon ⓘ; ditambah jumlah per status.
+- **Ringkasan Tugas**: kartu Total Tugas, Selesai, Belum Selesai, Terlambat, Jatuh Tempo Hari Ini, Urgent, Tingkat Penyelesaian, masing-masing dengan keterangan dan ikon ⓘ; ditambah jumlah per status.
 - **Board**: kolom per status, kartu bisa diseret atau dipindah lewat tombol **Pindahkan**. Kartu menampilkan divisi + tag "+N divisi" (kolaborator), PIC, deadline dengan jam, tanda *Terlambat*, dan badge 💬 jumlah komentar belum dibaca.
 - **Table**: daftar berhalaman dengan urutan kolom.
 - **Timeline**: kalender bulanan; setiap tugas berupa bar dari tanggal mulai sampai deadline, bersambung antarminggu (‹ ›). Agenda tampil sebagai bar hijau tua.
