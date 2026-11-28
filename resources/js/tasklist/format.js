@@ -94,6 +94,19 @@ export function formatDeadline(task) {
     return task.deadline_time ? `${date}, ${task.deadline_time.replace(':', '.')}` : date;
 }
 
+/** When an agenda takes place: "3 Des 2026, 09.00–11.30", or with both dates when it spans several days. */
+export function formatAgendaRange(event) {
+    if (!event?.start_date) return '—';
+
+    const time = (value) => (value ? value.replace(':', '.') : '');
+    const start = `${formatDate(event.start_date)}${event.start_time ? `, ${time(event.start_time)}` : ''}`;
+
+    if (!event.end_date) return start;
+    if (event.end_date === event.start_date) return event.end_time ? `${start}–${time(event.end_time)}` : start;
+
+    return `${start} – ${formatDate(event.end_date)}${event.end_time ? `, ${time(event.end_time)}` : ''}`;
+}
+
 /** The divisions a task belongs to besides its owner, as "+2 divisi"; empty when there are none. */
 export function collaboratorBadge(task) {
     const count = task?.collaborating_divisions?.length ?? 0;
@@ -129,6 +142,7 @@ export const formatting = {
     formatDate,
     formatDateTime,
     formatDeadline,
+    formatAgendaRange,
     formatFileSize,
     picNames,
     collaboratorBadge,

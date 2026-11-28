@@ -28,8 +28,12 @@ class CalendarEventResource extends JsonResource
                 ? []
                 : $this->targetDivisions->map(fn (Division $division) => $this->divisionData($division))->all(),
             'start_date' => $this->start_at->toDateString(),
+            'start_time' => $this->start_at->format('H:i'),
             'end_date' => $this->end_at?->toDateString(),
+            'end_time' => $this->end_at?->format('H:i'),
             'description' => $this->description,
+            'can_edit' => $this->resource->manageableBy($request->user()),
+            'can_delete' => $this->resource->manageableBy($request->user()),
             // Agendas are not linked to tasks (ERD); the keys stay so the response shape is unchanged.
             'task_id' => null,
             'can_view_detail' => false,
@@ -37,10 +41,10 @@ class CalendarEventResource extends JsonResource
     }
 
     /**
-     * @return array{code_division: string, name: string}
+     * @return array{id: int, code_division: string, name: string}
      */
     private function divisionData(Division $division): array
     {
-        return ['code_division' => $division->code_division, 'name' => $division->name];
+        return ['id' => $division->id, 'code_division' => $division->code_division, 'name' => $division->name];
     }
 }

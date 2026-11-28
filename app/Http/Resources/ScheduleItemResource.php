@@ -44,14 +44,21 @@ class ScheduleItemResource extends JsonResource
             'is_overdue' => $task?->isOverdue() ?? false,
             'task_id' => $task?->id,
             'can_view_detail' => $task !== null && $request->user()->can('view', $task),
+            ...($isTask ? [] : [
+                'description' => $this->description,
+                'start_time' => $this->start_at->format('H:i'),
+                'end_time' => $this->end_at?->format('H:i'),
+                'can_edit' => $this->resource->manageableBy($request->user()),
+                'can_delete' => $this->resource->manageableBy($request->user()),
+            ]),
         ];
     }
 
     /**
-     * @return array{code_division: string, name: string}
+     * @return array{id: int, code_division: string, name: string}
      */
     private function divisionData(Division $division): array
     {
-        return ['code_division' => $division->code_division, 'name' => $division->name];
+        return ['id' => $division->id, 'code_division' => $division->code_division, 'name' => $division->name];
     }
 }

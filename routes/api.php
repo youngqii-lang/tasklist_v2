@@ -1,11 +1,30 @@
 <?php
 
+use App\Http\Controllers\Calendar\CalendarEventController;
 use App\Http\Controllers\Task\TaskController;
 use App\Http\Controllers\Task\TaskMonitoringController;
+use App\Models\CalendarEvent;
 use App\Models\Task;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
+    Route::prefix('calendar-events')->name('api.calendar-events.')->group(function () {
+        Route::get('/options', [CalendarEventController::class, 'options'])
+            ->can('create', CalendarEvent::class)
+            ->name('options');
+        Route::post('/', [CalendarEventController::class, 'store'])
+            ->can('create', CalendarEvent::class)
+            ->name('store');
+        Route::match(['put', 'patch'], '/{calendarEvent}', [CalendarEventController::class, 'update'])
+            ->whereNumber('calendarEvent')
+            ->can('update', 'calendarEvent')
+            ->name('update');
+        Route::delete('/{calendarEvent}', [CalendarEventController::class, 'destroy'])
+            ->whereNumber('calendarEvent')
+            ->can('delete', 'calendarEvent')
+            ->name('destroy');
+    });
+
     Route::prefix('tasks')->name('api.tasks.')->group(function () {
         Route::get('/meta', [TaskController::class, 'meta'])->name('meta');
         Route::get('/monitoring', TaskMonitoringController::class)

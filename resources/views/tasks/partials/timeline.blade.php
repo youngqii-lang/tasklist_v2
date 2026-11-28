@@ -28,7 +28,7 @@
     <p x-show="!error" class="flex flex-wrap gap-x-4 gap-y-1 border-b border-burgundy-50 px-4 py-2 text-xs text-slate-500">
         <span>Bulan ini: <span class="font-semibold text-slate-700" x-text="visibleTasks.length"></span> tugas</span>
         <span x-show="overdueCount" class="font-semibold text-red-600" x-text="overdueCount + ' terlambat'"></span>
-        <span><span class="font-semibold text-slate-700" x-text="events.length"></span> agenda bersama</span>
+        <span><span class="font-semibold text-slate-700" x-text="events.length"></span> agenda</span>
     </p>
 
     <p x-show="hasHiddenFilters || filters.scope === 'my_tasks' || filters.pic_id" x-cloak class="border-b border-burgundy-50 bg-amber-50 px-4 py-2 text-xs text-amber-800">
@@ -121,9 +121,12 @@
             <div x-show="selectedEvent" x-cloak class="mt-3 rounded-lg bg-white p-3 text-sm ring-1 ring-[#0c5963]/30">
                 <div class="flex items-start justify-between gap-2">
                     <p class="font-semibold text-slate-800" x-text="selectedEvent?.title"></p>
-                    <button type="button" @click="selectedEvent = null" class="text-xs text-slate-500 hover:text-slate-800" aria-label="Tutup agenda">✕</button>
+                    <div class="flex shrink-0 items-center gap-2">
+                        <button x-show="selectedEvent?.can_edit" type="button" @click="$dispatch('open-agenda-form', { event: selectedEvent })" class="rounded-md px-2 py-0.5 text-xs font-semibold text-[#0c5963] ring-1 ring-[#0c5963]/30 hover:bg-[#0c5963]/10">Edit</button>
+                        <button type="button" @click="selectedEvent = null" class="text-xs text-slate-500 hover:text-slate-800" aria-label="Tutup agenda">✕</button>
+                    </div>
                 </div>
-                <p class="text-xs text-slate-500" x-text="(selectedEvent?.division?.name ?? 'Semua Divisi') + ' · ' + formatDate(selectedEvent?.start) + (selectedEvent?.end !== selectedEvent?.start ? ' – ' + formatDate(selectedEvent?.end) : '')"></p>
+                <p class="text-xs text-slate-500" x-text="(selectedEvent?.division?.name ?? 'Semua Divisi') + ' · ' + formatAgendaRange(selectedEvent) + (selectedEvent?.is_shared ? ' · Bersama' : ' · Internal')"></p>
                 <p x-show="selectedEvent?.description" class="mt-1 text-slate-700" x-text="selectedEvent?.description"></p>
             </div>
         </div>
@@ -134,7 +137,7 @@
             <span class="flex items-center gap-1.5"><span class="size-2 rounded-full" :class="statusDot(status.value)"></span><span x-text="status.label"></span></span>
         </template>
         <span class="flex items-center gap-1.5"><span class="size-2 rounded-full ring-2 ring-red-400"></span>Terlambat</span>
-        <span class="flex items-center gap-1.5"><span class="h-2 w-4 rounded-sm bg-[#0c5963]/20 ring-1 ring-[#0c5963]/30"></span>Agenda bersama</span>
-        <span class="ml-auto">Bar = tanggal mulai sampai deadline · ‹ › berlanjut ke minggu lain · Hanya untuk dilihat</span>
+        <span class="flex items-center gap-1.5"><span class="h-2 w-4 rounded-sm bg-[#0c5963]/20 ring-1 ring-[#0c5963]/30"></span>Agenda</span>
+        <span class="ml-auto">Bar = tanggal mulai sampai deadline · ‹ › berlanjut ke minggu lain · Klik bar untuk melihat detail</span>
     </footer>
 </section>

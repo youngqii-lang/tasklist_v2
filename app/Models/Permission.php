@@ -28,6 +28,8 @@ class Permission extends Model
 
     public const string TASK_CHANGE_STATUS = 'task.change_status';
 
+    public const string CALENDAR_MANAGE = 'calendar.manage';
+
     /**
      * Get the roles that are granted this permission.
      *

@@ -21,6 +21,20 @@
                 <p class="mt-1 text-sm text-slate-500">Pantau pekerjaan berdasarkan status, prioritas, dan deadline.</p>
             </div>
 
+            <div class="flex flex-wrap items-center gap-2">
+            @if ($config['can_create_agenda'])
+                <button
+                    type="button"
+                    @click="$dispatch('open-agenda-form', {})"
+                    class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-burgundy-700 shadow-sm ring-1 ring-burgundy-300 transition hover:bg-burgundy-50 focus:outline-none focus:ring-2 focus:ring-burgundy-300"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+                        <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4" />
+                    </svg>
+                    Create Agenda
+                </button>
+            @endif
+
             @if ($config['can_create'])
                 <button
                     type="button"
@@ -33,6 +47,7 @@
                     Create Task
                 </button>
             @endif
+            </div>
         </div>
 
         <div class="mt-6 flex flex-wrap items-center gap-3">
@@ -85,19 +100,22 @@
         </template>
 
         <template x-if="view === 'timeline'">
-            <div x-data="taskTimeline(config, filters)" @tasklist-filters-changed.window="onFiltersChanged($event.detail.filters)" @tasks-changed.window="load()">
+            <div x-data="taskTimeline(config, filters)" @tasklist-filters-changed.window="onFiltersChanged($event.detail.filters)" @tasks-changed.window="load()" @agendas-changed.window="load()">
                 @include('tasks.partials.timeline')
             </div>
         </template>
 
         <template x-if="view === 'calendar'">
-            <div x-data="taskCalendar(config, filters)" @tasklist-filters-changed.window="onFiltersChanged($event.detail.filters)" @tasks-changed.window="load()">
+            <div x-data="taskCalendar(config, filters)" @tasklist-filters-changed.window="onFiltersChanged($event.detail.filters)" @tasks-changed.window="load()" @agendas-changed.window="load()">
                 @include('tasks.partials.calendar')
             </div>
         </template>
 
         @include('tasks.partials.revision-dialog')
         @include('tasks.partials.task-form')
+        @if ($config['can_create_agenda'])
+            @include('tasks.partials.agenda-form')
+        @endif
         @include('tasks.partials.task-detail')
     </div>
 @endsection

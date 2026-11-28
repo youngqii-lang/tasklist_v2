@@ -16,6 +16,7 @@ class PermissionSeeder extends Seeder
         Permission::TASK_ASSIGN => 'Menetapkan dan melepas PIC tugas.',
         Permission::TASK_REVIEW => 'Memberi keputusan review (Approve atau Request Revision).',
         Permission::TASK_CHANGE_STATUS => 'Mengubah status tugas.',
+        Permission::CALENDAR_MANAGE => 'Membuat, mengubah, dan menghapus agenda kalender.',
     ];
 
     /**

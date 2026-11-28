@@ -85,7 +85,7 @@ class CalendarEvent extends Model
     /**
      * is_shared decides first: a shared agenda is visible to every active account. An internal agenda is visible
      * to Admin and to the accounts of its target divisions; every other role, Manager included, sees only the
-     * internal agendas of its own division.
+     * internal agendas of its own division. Whoever made an agenda always sees it.
      */
     public function scopeVisibleTo(Builder $query, Account $account): void
     {
@@ -101,6 +101,27 @@ class CalendarEvent extends Model
 
         $query->where(fn (Builder $query) => $query
             ->where('is_shared', true)
+            ->orWhere('creator_id', $account->id)
             ->orWhereHas('targetDivisions', fn (Builder $query) => $query->whereKey($account->division_id ?? 0)));
+    }
+
+    /**
+     * Who may change or delete the agenda: Admin and Managers any agenda, a Supervisor only an internal agenda their
+     * own division organises. The role must grant calendar.manage.
+     */
+    public function manageableBy(Account $account): bool
+    {
+        if (! $account->is_active || ! $account->hasPermission(Permission::CALENDAR_MANAGE)) {
+            return false;
+        }
+
+        if ($account->isAdmin() || $account->isManager()) {
+            return true;
+        }
+
+        return $account->isSupervisor()
+            && $account->division_id !== null
+            && ! $this->is_shared
+            && $this->division_id === $account->division_id;
     }
 }
