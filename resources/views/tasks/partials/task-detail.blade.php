@@ -85,7 +85,7 @@
                     </p>
                 </div>
 
-                <nav class="flex gap-1 overflow-x-auto border-b border-burgundy-100 px-3" role="tablist">
+                <nav class="flex overflow-x-auto border-b border-burgundy-100 px-1 sm:gap-1 sm:px-3" role="tablist">
                     @foreach ($tabs as $key => $label)
                         <button
                             type="button"
@@ -94,11 +94,11 @@
                             @if ($key === 'comments') x-show="task.can_view_comments" @endif
                             :aria-selected="tab === '{{ $key }}'"
                             :class="tab === '{{ $key }}' ? 'border-burgundy-600 text-burgundy-800' : 'border-transparent text-slate-500 hover:text-slate-800'"
-                            class="border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap"
+                            class="flex-1 border-b-2 px-1.5 py-2.5 text-[13px] font-medium whitespace-nowrap sm:flex-none sm:px-3 sm:text-sm"
                         >
                             {{ $label }}
                             @if ($key === 'evidence')
-                                <span class="ml-1 rounded-full bg-slate-100 px-1.5 text-xs" x-text="task.evidences.length"></span>
+                                <span class="ml-0.5 rounded-full bg-slate-100 px-1.5 text-[11px] sm:ml-1 sm:text-xs" x-text="task.evidences.length"></span>
                             @endif
                         </button>
                     @endforeach

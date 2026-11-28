@@ -27,9 +27,10 @@
         <button type="button" @click="loadSummary()" class="font-semibold underline">Coba lagi</button>
     </div>
 
-    <div x-show="!summary.error" class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7" :aria-busy="summary.loading">
+    <p x-show="!summary.error" class="mt-1 text-[11px] text-slate-400 sm:hidden" aria-hidden="true">Geser ke samping untuk melihat semua kartu →</p>
+    <div x-show="!summary.error" class="-mx-4 mt-2 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 xl:grid-cols-7" :aria-busy="summary.loading">
         @foreach ($primaryMetrics as $key => [$label, $color, $description])
-            <div class="flex flex-col rounded-2xl bg-white p-4 shadow-sm ring-1 ring-burgundy-100">
+            <div class="flex w-40 shrink-0 snap-start flex-col rounded-2xl bg-white p-4 shadow-sm ring-1 ring-burgundy-100 sm:w-auto">
                 <div class="flex items-center justify-between gap-1">
                     <p class="text-xs font-medium text-slate-500">{{ $label }}</p>
                     <span class="text-slate-300" title="{{ $description }}" aria-hidden="true">
@@ -44,7 +45,7 @@
             </div>
         @endforeach
 
-        <div class="col-span-2 flex flex-col rounded-2xl bg-white p-4 shadow-sm ring-1 ring-burgundy-100 sm:col-span-3 lg:col-span-4 xl:col-span-1">
+        <div class="flex w-48 shrink-0 snap-start flex-col rounded-2xl bg-white p-4 shadow-sm ring-1 ring-burgundy-100 sm:col-span-3 sm:w-auto lg:col-span-4 xl:col-span-1">
             <div class="flex items-center justify-between gap-1">
                 <p class="text-xs font-medium text-slate-500">Tingkat Penyelesaian</p>
                 <span class="text-slate-300" title="Selesai ÷ Total Tugas × 100" aria-hidden="true">

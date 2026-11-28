@@ -6,10 +6,20 @@
 
 <form @submit.prevent="applyFilters()" class="mt-4 space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-burgundy-100" role="search">
     <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="flex items-center gap-2 text-sm font-semibold text-slate-700">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-burgundy-600" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z" /></svg>
-            Filter
-            <span x-show="activeFilterCount" x-cloak class="rounded-full bg-burgundy-600 px-2 py-0.5 text-[10px] font-semibold text-white" x-text="activeFilterCount + ' aktif'"></span>
+        <h2 class="text-sm font-semibold text-slate-700">
+            <button
+                type="button"
+                @click="filtersOpen = !filtersOpen"
+                :aria-expanded="filtersOpen"
+                aria-controls="task-filter-fields"
+                class="flex items-center gap-2 rounded-md md:pointer-events-none"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-burgundy-600" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z" /></svg>
+                Filter
+                <span x-show="activeFilterCount" x-cloak class="rounded-full bg-burgundy-600 px-2 py-0.5 text-[10px] font-semibold text-white" x-text="activeFilterCount + ' aktif'"></span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-4 text-slate-400 transition md:hidden" :class="filtersOpen && 'rotate-180'" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                <span class="text-xs font-normal text-slate-400 md:hidden" x-text="filtersOpen ? 'Tutup' : 'Buka'"></span>
+            </button>
         </h2>
         <button
             type="button"
@@ -21,7 +31,7 @@
         </button>
     </div>
 
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
+    <div id="task-filter-fields" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]" :class="!filtersOpen && 'max-md:hidden'">
         <div x-show="usesTaskFilters" class="sm:col-span-2 lg:col-span-1">
             <label for="task-search" class="{{ $labelClass }}">Cari judul</label>
             <div class="relative">
@@ -82,9 +92,9 @@
         </div>
     </div>
 
-    <p x-show="usesTaskFilters" class="border-t border-burgundy-50 pt-3 text-xs font-semibold text-slate-600">Filter tanggal</p>
+    <p x-show="usesTaskFilters" class="border-t border-burgundy-50 pt-3 text-xs font-semibold text-slate-600" :class="!filtersOpen && 'max-md:hidden'">Filter tanggal</p>
 
-    <div x-show="usesTaskFilters" class="-mt-1 flex flex-wrap items-end gap-3">
+    <div x-show="usesTaskFilters" class="-mt-1 flex flex-wrap items-end gap-3" :class="!filtersOpen && 'max-md:hidden'">
         <div>
             <label for="period-field" class="mb-1 block text-xs font-medium text-slate-500">Dasar tanggal</label>
             <select id="period-field" x-model="filters.date_field" @change="hasPeriod && applyFilters()" class="{{ $fieldClass }} w-auto">

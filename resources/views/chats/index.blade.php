@@ -49,14 +49,14 @@
                                 </span>
                                 <span class="min-w-0 flex-1">
                                     <span class="flex items-baseline justify-between gap-2">
-                                        <span class="truncate text-sm font-semibold text-slate-900" x-text="conversation.task.title"></span>
+                                        <span class="min-w-0 truncate text-sm font-semibold text-slate-900" x-text="conversation.task.title"></span>
                                         <span class="shrink-0 text-[11px]" :class="conversation.unread_count ? 'font-semibold text-burgundy-600' : 'text-slate-400'" x-text="listTime(conversation.last_message?.created_at)"></span>
                                     </span>
                                     <span class="mt-0.5 flex items-center justify-between gap-2">
-                                        <span x-show="conversation.last_message" class="truncate text-xs text-slate-500">
+                                        <span x-show="conversation.last_message" class="min-w-0 truncate text-xs text-slate-500">
                                             <span x-text="(conversation.last_message?.is_mine ? 'Anda' : conversation.last_message?.author) + ': '"></span><span x-text="conversation.last_message?.preview"></span>
                                         </span>
-                                        <span x-show="!conversation.last_message" class="truncate text-xs text-slate-400 italic" x-text="[conversation.task.division, conversation.task.status_label].filter(Boolean).join(' · ') + ' · Belum ada pesan'"></span>
+                                        <span x-show="!conversation.last_message" class="min-w-0 truncate text-xs text-slate-400 italic" x-text="[conversation.task.division, conversation.task.status_label].filter(Boolean).join(' · ') + ' · Belum ada pesan'"></span>
                                         <span x-show="conversation.unread_count" class="flex min-w-5 shrink-0 items-center justify-center rounded-full bg-burgundy-600 px-1.5 text-[11px] font-semibold text-white" x-text="conversation.unread_count"></span>
                                     </span>
                                 </span>
@@ -157,7 +157,8 @@
                                         @keydown="onComposerKeydown($event)"
                                         rows="1"
                                         maxlength="2000"
-                                        placeholder="Tulis pesan… (Enter kirim, Shift+Enter baris baru)"
+                                        placeholder="Tulis pesan…"
+                                        :placeholder="window.matchMedia('(min-width: 640px)').matches ? 'Tulis pesan… (Enter kirim, Shift+Enter baris baru)' : 'Tulis pesan…'"
                                         class="max-h-32 min-h-10 flex-1 resize-y rounded-xl border border-burgundy-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-burgundy-500 focus:bg-white focus:ring-2 focus:ring-burgundy-200"
                                     ></textarea>
                                     <button type="submit" :disabled="sending || !draft.trim()" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-burgundy-600 text-white shadow-sm hover:bg-burgundy-700 disabled:opacity-50" aria-label="Kirim pesan">

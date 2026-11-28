@@ -127,6 +127,31 @@ export default (config, filters = {}) => ({
         });
     },
 
+    /**
+     * The same month as a list for phones: each week that has something scheduled, with its agendas and tasks in date
+     * order, so nothing needs to be scrolled sideways.
+     */
+    get mobileWeeks() {
+        const short = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' });
+        const range = (start, end) => (start === end ? short.format(parseDate(start)) : `${short.format(parseDate(start))} – ${short.format(parseDate(end))}`);
+
+        return Array.from({ length: this.dayCount / 7 }, (_, week) => {
+            const first = week * 7;
+            const last = first + 6;
+            const touches = (item) => item.rawStart <= last && item.rawEnd >= first;
+            const items = [
+                ...this.events.filter(touches).map((item) => ({ ...item, kind: 'event' })),
+                ...this.visibleTasks.filter(touches).map((item) => ({ ...item, kind: 'task' })),
+            ].sort((a, b) => a.rawStart - b.rawStart || a.rawEnd - b.rawEnd);
+
+            return {
+                key: toDateString(addDays(this.from, first)),
+                label: range(toDateString(addDays(this.from, first)), toDateString(addDays(this.from, last))),
+                items: items.map((item) => ({ ...item, rangeLabel: range(item.start, item.end) })),
+            };
+        }).filter((week) => week.items.length);
+    },
+
     /** The items that touch the week starting at the given day index, placed on that week's seven columns. */
     inWeek(items, first) {
         const last = first + 6;

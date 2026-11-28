@@ -55,6 +55,8 @@ export default (config) => ({
     table: { tasks: [], meta: null, loading: true, error: null },
     summary: { data: null, loading: true, error: null },
     movingIds: {},
+    filtersOpen: false,
+    boardColumn: 'backlog',
     revision: { open: false, task: null, note: '', error: null, saving: false },
     sequence: { board: 0, table: 0, summary: 0 },
 
@@ -542,6 +544,7 @@ export default (config) => ({
         this.page = 1;
         this.view = 'board';
         this.highlightId = preview.id;
+        this.boardColumn = preview.status ?? this.boardColumn;
         this.syncUrl();
         this.loadSummary();
         await this.loadBoard();

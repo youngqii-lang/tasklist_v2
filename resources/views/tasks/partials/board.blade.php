@@ -10,8 +10,24 @@
     <p x-show="!board.error && board.total > 0" class="mb-3 flex items-center gap-2 text-xs text-slate-500">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4 shrink-0 text-slate-400"><circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" /><circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" /><circle cx="9" cy="18" r="1.5" /><circle cx="15" cy="18" r="1.5" /></svg>
         <span class="hidden sm:inline">Seret kartu bertanda titik ke kolom yang menyala hijau, atau gunakan tombol <strong class="font-semibold">Pindahkan</strong> pada kartu. Tekan Esc untuk membatalkan.</span>
-        <span class="sm:hidden">Tekan lama kartu lalu geser ke kolom yang menyala hijau, atau gunakan tombol <strong class="font-semibold">Pindahkan</strong>.</span>
+        <span class="sm:hidden">Pilih tahap di bawah, lalu gunakan tombol <strong class="font-semibold">Pindahkan</strong> pada kartu untuk memindahkan tugas.</span>
     </p>
+
+    <nav x-show="!board.error && board.total > 0" class="-mx-4 mb-3 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 sm:hidden" aria-label="Pilih tahap tugas">
+        <template x-for="status in config.statuses" :key="'tab-' + status.value">
+            <button
+                type="button"
+                @click="boardColumn = status.value"
+                :aria-pressed="boardColumn === status.value"
+                class="flex shrink-0 snap-start items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap ring-1 transition"
+                :class="boardColumn === status.value ? 'bg-burgundy-600 text-white ring-burgundy-600' : 'bg-white text-slate-600 ring-burgundy-100'"
+            >
+                <span class="size-2 rounded-full" :class="statusDot(status.value)"></span>
+                <span x-text="status.label"></span>
+                <span class="rounded-full px-1.5 text-[10px]" :class="boardColumn === status.value ? 'bg-white/20' : 'bg-slate-100'" x-text="board.counts[status.value] ?? 0"></span>
+            </button>
+        </template>
+    </nav>
 
     <div
         x-show="!board.error && (board.loading || board.total > 0)"
@@ -28,6 +44,7 @@
                     'bg-emerald-100 ring-4 ring-emerald-500 scale-[1.01] shadow-lg': columnDropState(status.value) === 'allowed' && drag.over === status.value,
                     'bg-slate-100/70 ring-slate-200 opacity-50': columnDropState(status.value) === 'refused' && drag.over !== status.value,
                     'bg-red-50 ring-2 ring-red-300 opacity-80': columnDropState(status.value) === 'refused' && drag.over === status.value,
+                    'max-sm:hidden': boardColumn !== status.value,
                 }"
             >
                 <header class="flex items-center justify-between gap-2 px-4 pt-4 pb-2">
@@ -57,6 +74,8 @@
                     <template x-if="board.loading && board.tasks.length === 0">
                         <li class="h-24 animate-pulse rounded-xl bg-white/70"></li>
                     </template>
+
+                    <li x-show="!board.loading && column(status.value).length === 0 && !drag.active" class="rounded-xl border border-dashed border-burgundy-200 px-3 py-6 text-center text-xs text-slate-400">Belum ada tugas di tahap ini.</li>
 
                     <template x-for="task in column(status.value)" :key="task.id">
                         <li

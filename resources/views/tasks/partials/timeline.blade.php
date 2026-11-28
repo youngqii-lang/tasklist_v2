@@ -42,7 +42,52 @@
         <button type="button" @click="load()" class="rounded-lg bg-burgundy-600 px-4 py-2 text-sm font-semibold text-white hover:bg-burgundy-700">Coba lagi</button>
     </div>
 
-    <div x-show="!error" class="overflow-x-auto" :aria-busy="loading">
+    {{-- Phones: one list per week instead of the wide grid --}}
+    <div x-show="!error" class="space-y-4 p-3 md:hidden" :aria-busy="loading" :class="loading && 'opacity-60'">
+        <p x-show="!loading && isEmpty" class="py-6 text-center text-sm text-slate-500">Tidak ada jadwal pada bulan ini.</p>
+        <template x-for="week in mobileWeeks" :key="'m-' + week.key">
+            <section>
+                <h3 class="mb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase" x-text="'Minggu ' + week.label"></h3>
+                <ul class="space-y-2">
+                    <template x-for="item in week.items" :key="'m-' + week.key + '-' + item.kind + '-' + item.id">
+                        <li>
+                            <button
+                                type="button"
+                                @click="item.kind === 'task' ? openTask(item) : (selectedEvent = selectedEvent?.id === item.id ? null : item)"
+                                class="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left ring-1"
+                                :class="item.kind === 'event'
+                                    ? 'bg-[#0c5963]/5 ring-[#0c5963]/20'
+                                    : (item.isOverdue ? 'bg-white ring-2 ring-red-300' : 'bg-white ring-burgundy-100')"
+                            >
+                                <span class="mt-1.5 size-2 shrink-0 rounded-full" :class="item.kind === 'event' ? 'bg-[#0c5963]' : statusDot(item.status)"></span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-sm font-semibold break-words text-slate-900" x-text="item.title"></span>
+                                    <span class="mt-0.5 block text-xs text-slate-500" x-text="item.kind === 'event'
+                                        ? 'Agenda · ' + item.rangeLabel
+                                        : [item.division?.name, item.status_label, item.rangeLabel].filter(Boolean).join(' · ')"></span>
+                                </span>
+                                <span x-show="item.kind === 'task' && item.isOverdue" class="shrink-0 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">Terlambat</span>
+                            </button>
+                        </li>
+                    </template>
+                </ul>
+            </section>
+        </template>
+
+        <div x-show="selectedEvent" x-cloak class="rounded-lg bg-white p-3 text-sm ring-1 ring-[#0c5963]/30">
+            <div class="flex items-start justify-between gap-2">
+                <p class="min-w-0 font-semibold break-words text-slate-800" x-text="selectedEvent?.title"></p>
+                <div class="flex shrink-0 items-center gap-2">
+                    <button x-show="selectedEvent?.can_edit" type="button" @click="$dispatch('open-agenda-form', { event: selectedEvent })" class="rounded-md px-2 py-0.5 text-xs font-semibold text-[#0c5963] ring-1 ring-[#0c5963]/30">Edit</button>
+                    <button type="button" @click="selectedEvent = null" class="text-xs text-slate-500" aria-label="Tutup agenda">✕</button>
+                </div>
+            </div>
+            <p class="text-xs text-slate-500" x-text="(selectedEvent?.division?.name ?? 'Semua Divisi') + ' · ' + formatAgendaRange(selectedEvent) + (selectedEvent?.is_shared ? ' · Bersama' : ' · Internal')"></p>
+            <p x-show="selectedEvent?.description" class="mt-1 text-slate-700" x-text="selectedEvent?.description"></p>
+        </div>
+    </div>
+
+    <div x-show="!error" class="hidden overflow-x-auto md:block" :aria-busy="loading">
         <div class="min-w-[44rem] p-3" :class="loading && 'opacity-60'">
             <div class="grid grid-cols-7 gap-1 pb-1 text-center text-[11px] font-semibold text-slate-500 uppercase">
                 <template x-for="weekday in weekdays" :key="weekday"><div x-text="weekday"></div></template>
@@ -138,6 +183,7 @@
         </template>
         <span class="flex items-center gap-1.5"><span class="size-2 rounded-full ring-2 ring-red-400"></span>Terlambat</span>
         <span class="flex items-center gap-1.5"><span class="h-2 w-4 rounded-sm bg-[#0c5963]/20 ring-1 ring-[#0c5963]/30"></span>Agenda</span>
-        <span class="ml-auto">Bar = tanggal mulai sampai deadline · ‹ › berlanjut ke minggu lain · Klik bar untuk melihat detail</span>
+        <span class="ml-auto hidden md:inline">Bar = tanggal mulai sampai deadline · ‹ › berlanjut ke minggu lain · Klik bar untuk melihat detail</span>
+        <span class="w-full md:hidden">Ketuk tugas untuk melihat detail.</span>
     </footer>
 </section>
