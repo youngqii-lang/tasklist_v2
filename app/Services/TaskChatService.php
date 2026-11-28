@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\TaskStatus;
 use App\Models\Account;
 use App\Models\Task;
+use App\Models\TaskAssignment;
 use App\Models\TaskComment;
 use App\Models\TaskCommentRead;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,31 +23,53 @@ class TaskChatService
     public const MAX_CONVERSATIONS = 200;
 
     /**
-     * The latest comment of every task whose discussion the account may read and that has at least one comment, newest
-     * first, each with its task and the account's unread count in unread_count. Contents are encrypted, so a search
-     * matches the task title only.
+     * The tasks listed as conversations, each with its latest comment in lastComment (or null) and the account's
+     * unread count in unread_count. Tasks with the newest message come first, then tasks without messages, newest
+     * first.
      *
-     * @return Collection<int, TaskComment>
+     * Every unfinished task whose discussion the account may read is listed, so a conversation can start before its
+     * first message. Admin and Managers read every task, so without a search they only get the tasks that already
+     * have messages or that they created or are PIC of; a search finds any of them. Done tasks are left out: their
+     * discussion stays readable in the task's Komentar tab. Contents are encrypted, so a search matches the title only.
+     *
+     * @return Collection<int, Task>
      */
     public function conversations(Account $account, ?string $search = null): Collection
     {
-        $latestIds = TaskComment::query()
-            ->selectRaw('max(id)')
-            ->whereIn('task_id', Task::query()->discussionVisibleTo($account)->select('id'))
-            ->groupBy('task_id');
+        $narrowed = ! $search && ($account->isAdmin() || $account->isManager());
 
-        $latest = TaskComment::query()
-            ->with(['author', 'task.division'])
-            ->whereIn('id', $latestIds)
-            ->when($search, fn (Builder $query, string $search) => $query
-                ->whereHas('task', fn (Builder $query) => $query->where('title', 'like', "%{$search}%")))
+        $tasks = Task::query()
+            ->discussionVisibleTo($account)
+            ->with('division')
+            ->where('status', '<>', TaskStatus::Done->value)
+            ->addSelect(['last_comment_id' => TaskComment::query()
+                ->select('id')
+                ->whereColumn('task_comments.task_id', 'tasks.id')
+                ->orderByDesc('id')
+                ->limit(1)])
+            ->when($search, fn (Builder $query, string $search) => $query->where('title', 'like', "%{$search}%"))
+            ->when($narrowed, fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                ->whereHas('comments')
+                ->orWhere('creator_id', $account->id)
+                ->orWhereIn('id', TaskAssignment::query()->select('task_id')->where('account_id', $account->id))))
+            ->orderByRaw('last_comment_id is null')
+            ->orderByDesc('last_comment_id')
+            ->orderByDesc('updated_at')
             ->orderByDesc('id')
             ->limit(self::MAX_CONVERSATIONS)
             ->get();
 
-        $unread = $this->unreadCounts($account, $latest->pluck('task_id')->all());
+        $lastComments = TaskComment::query()
+            ->with('author')
+            ->whereIn('id', $tasks->pluck('last_comment_id')->filter()->all())
+            ->get()
+            ->keyBy('id');
+        $unread = $this->unreadCounts($account, $tasks->modelKeys());
 
-        return $latest->each(fn (TaskComment $comment) => $comment->setAttribute('unread_count', $unread[$comment->task_id] ?? 0));
+        return $tasks->each(function (Task $task) use ($lastComments, $unread) {
+            $task->setRelation('lastComment', $lastComments->get($task->getAttributes()['last_comment_id'] ?? 0));
+            $task->setAttribute('unread_count', $unread[$task->id] ?? 0);
+        });
     }
 
     /**

@@ -158,6 +158,38 @@ class TaskChatTest extends TestCase
             ->assertJsonPath('data.*.task.title', ['Video promo']);
     }
 
+    public function test_tasks_without_messages_are_listed_after_the_conversations_and_done_tasks_are_left_out(): void
+    {
+        $quiet = Task::factory()->for($this->division)->withPics($this->pic)->create(['title' => 'Belum dibahas', 'status' => TaskStatus::Backlog]);
+        Task::factory()->for($this->division)->withPics($this->pic)->create(['title' => 'Sudah selesai', 'status' => TaskStatus::Done]);
+        $this->comment($this->manager, 'Halo')->assertCreated();
+
+        $this->actingAs($this->pic)->getJson(route('api.chats.index'))
+            ->assertOk()
+            ->assertJsonPath('data.*.task.title', ['Desain feed', 'Belum dibahas'])
+            ->assertJsonPath('data.1.last_message', null)
+            ->assertJsonPath('data.1.can_comment', true);
+
+        $this->comment($this->pic, 'Saya mulai dari sini', $quiet)->assertCreated();
+    }
+
+    public function test_admin_and_managers_list_only_tasks_with_messages_or_that_involve_them_unless_they_search(): void
+    {
+        $otherManager = Account::factory()->manager()->for(Division::factory())->create();
+        Task::factory()->for($this->division)->create(['title' => 'Tugas sepi', 'status' => TaskStatus::Todo]);
+        $discussed = Task::factory()->for($this->division)->create(['title' => 'Tugas ramai', 'status' => TaskStatus::Todo]);
+        $this->comment($this->pic, 'Ada pertanyaan')->assertCreated();
+        $this->comment($this->manager, 'Dibahas', $discussed)->assertCreated();
+
+        $this->actingAs($otherManager)->getJson(route('api.chats.index'))
+            ->assertOk()
+            ->assertJsonPath('data.*.task.title', ['Tugas ramai', 'Desain feed']);
+
+        $this->actingAs($otherManager)->getJson(route('api.chats.index', ['search' => 'sepi']))
+            ->assertOk()
+            ->assertJsonPath('data.*.task.title', ['Tugas sepi']);
+    }
+
     public function test_the_chat_page_opens_for_every_active_account(): void
     {
         $this->actingAs($this->pic)->get(route('chats.index'))->assertOk()->assertSee('chatPage(', false);

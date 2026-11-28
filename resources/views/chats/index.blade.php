@@ -32,7 +32,7 @@
                 </div>
                 <p x-show="!listLoading && !listError && !conversations.length" x-cloak class="px-6 py-10 text-center text-sm text-slate-500">
                     <span x-show="search">Tidak ada percakapan yang cocok.</span>
-                    <span x-show="!search">Belum ada percakapan. Komentar pada tugas yang melibatkan Anda akan muncul di sini.</span>
+                    <span x-show="!search">Belum ada tugas yang melibatkan Anda. Tugas yang sudah Done tidak ditampilkan di sini.</span>
                 </p>
 
                 <ul>
@@ -50,12 +50,13 @@
                                 <span class="min-w-0 flex-1">
                                     <span class="flex items-baseline justify-between gap-2">
                                         <span class="truncate text-sm font-semibold text-slate-900" x-text="conversation.task.title"></span>
-                                        <span class="shrink-0 text-[11px]" :class="conversation.unread_count ? 'font-semibold text-burgundy-600' : 'text-slate-400'" x-text="listTime(conversation.last_message.created_at)"></span>
+                                        <span class="shrink-0 text-[11px]" :class="conversation.unread_count ? 'font-semibold text-burgundy-600' : 'text-slate-400'" x-text="listTime(conversation.last_message?.created_at)"></span>
                                     </span>
                                     <span class="mt-0.5 flex items-center justify-between gap-2">
-                                        <span class="truncate text-xs text-slate-500">
-                                            <span x-text="(conversation.last_message.is_mine ? 'Anda' : conversation.last_message.author) + ': '"></span><span x-text="conversation.last_message.preview"></span>
+                                        <span x-show="conversation.last_message" class="truncate text-xs text-slate-500">
+                                            <span x-text="(conversation.last_message?.is_mine ? 'Anda' : conversation.last_message?.author) + ': '"></span><span x-text="conversation.last_message?.preview"></span>
                                         </span>
+                                        <span x-show="!conversation.last_message" class="truncate text-xs text-slate-400 italic" x-text="[conversation.task.division, conversation.task.status_label].filter(Boolean).join(' · ') + ' · Belum ada pesan'"></span>
                                         <span x-show="conversation.unread_count" class="flex min-w-5 shrink-0 items-center justify-center rounded-full bg-burgundy-600 px-1.5 text-[11px] font-semibold text-white" x-text="conversation.unread_count"></span>
                                     </span>
                                 </span>
@@ -124,7 +125,10 @@
                                             </div>
                                             <p class="mt-0.5 break-words whitespace-pre-line" x-text="message.content"></p>
                                             <div class="mt-0.5 flex items-center justify-end gap-2 text-[10px] text-slate-400">
-                                                <button x-show="active.can_comment" type="button" @click="reply(message)" class="font-semibold text-burgundy-600 opacity-0 transition group-hover:opacity-100 focus:opacity-100">Balas</button>
+                                                <button x-show="active.can_comment" type="button" @click="reply(message)" class="inline-flex items-center gap-0.5 font-semibold text-burgundy-600 hover:underline">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true"><path d="M9 17 4 12l5-5" /><path d="M20 18v-2a4 4 0 0 0-4-4H4" /></svg>
+                                                    Balas
+                                                </button>
                                                 <span x-text="time(message.created_at)"></span>
                                             </div>
                                         </div>
