@@ -56,9 +56,7 @@
                             <template x-for="day in week.days" :key="day.key">
                                 <div
                                     class="rounded-lg p-1.5 ring-1"
-                                    :class="day.isToday
-                                        ? 'bg-burgundy-50 ring-burgundy-300'
-                                        : (day.inMonth ? (day.isWeekend ? 'bg-slate-50 ring-slate-100' : 'bg-white ring-slate-100') : 'bg-slate-50/60 ring-slate-100')"
+                                    :class="day.inMonth ? (day.isWeekend ? 'bg-slate-50 ring-slate-100' : 'bg-white ring-slate-100') : 'bg-slate-50/60 ring-slate-100'"
                                 >
                                     <span
                                         class="inline-flex size-6 items-center justify-center rounded-full text-xs font-semibold"
