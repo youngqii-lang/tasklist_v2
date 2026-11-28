@@ -4,6 +4,7 @@ import taskForm from './tasklist/task-form';
 import taskDetail from './tasklist/task-detail';
 import taskTimeline from './tasklist/timeline';
 import agendaForm from './tasklist/agenda-form';
+import chatPage, { chatBadge } from './tasklist/chat';
 import taskCalendar from './tasklist/calendar';
 import toast from './toast';
 
@@ -110,6 +111,8 @@ Alpine.data('taskDetail', taskDetail);
 Alpine.data('taskTimeline', taskTimeline);
 Alpine.data('taskCalendar', taskCalendar);
 Alpine.data('agendaForm', agendaForm);
+Alpine.data('chatPage', chatPage);
+Alpine.data('chatBadge', chatBadge);
 
 window.Alpine = Alpine;
 Alpine.start();

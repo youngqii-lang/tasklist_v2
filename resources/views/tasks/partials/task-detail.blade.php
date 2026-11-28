@@ -91,6 +91,7 @@
                             type="button"
                             role="tab"
                             @click="selectTab('{{ $key }}')"
+                            @if ($key === 'comments') x-show="task.can_view_comments" @endif
                             :aria-selected="tab === '{{ $key }}'"
                             :class="tab === '{{ $key }}' ? 'border-burgundy-600 text-burgundy-800' : 'border-transparent text-slate-500 hover:text-slate-800'"
                             class="border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap"
@@ -272,7 +273,14 @@
                     </div>
 
                     {{-- Comments --}}
-                    <div x-show="tab === 'comments'" class="space-y-4">
+                    <div x-show="tab === 'comments' && task.can_view_comments" class="space-y-4">
+                        <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 ring-1 ring-slate-200">
+                            <span class="flex items-center gap-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-3.5 shrink-0"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                                Komentar dienkripsi dan hanya terlihat oleh akun yang terlibat.
+                            </span>
+                            <a :href="config.urls.chats + '?task=' + task.id" class="shrink-0 font-semibold text-burgundy-700 hover:underline">Buka di Chat →</a>
+                        </div>
                         <p x-show="comments.loading" class="py-6 text-center text-sm text-slate-400">Memuat komentar…</p>
                         <div x-show="comments.error" class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 ring-1 ring-red-200" role="alert">
                             <span x-text="comments.error"></span>

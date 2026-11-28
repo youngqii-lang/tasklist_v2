@@ -103,6 +103,15 @@ export default (config) => ({
         return BASIC_FILTER_KEYS.filter((key) => this.filters[key] !== '').length + (this.filters.filter_mode ? 1 : 0);
     },
 
+    /** A task's comments were read: its card and row drop their unread count. */
+    clearUnreadComments(taskId) {
+        [...this.board.tasks, ...this.table.tasks]
+            .filter((task) => task.id === taskId)
+            .forEach((task) => {
+                task.unread_comments_count = 0;
+            });
+    },
+
     get isMyTasks() {
         return this.filters.scope === SCOPE_MY_TASKS;
     },

@@ -33,7 +33,7 @@ class TaskService
      */
     public const DUPLICATE_WINDOW_SECONDS = 10;
 
-    public function __construct(private TaskRepository $tasks) {}
+    public function __construct(private TaskRepository $tasks, private TaskChatService $chats) {}
 
     /**
      * Tasks for the Board and Table views, plus per-status counts under the same filters.
@@ -48,8 +48,13 @@ class TaskService
 
         $query = $this->tasks->sort($query, $sort, $direction)->with(['division', 'collaboratingDivisions', 'pics'])->withCount('evidences');
 
+        $tasks = $perPage ? $query->paginate($perPage)->withQueryString() : $query->get();
+        $page = $tasks instanceof LengthAwarePaginator ? $tasks->getCollection() : $tasks;
+        $unread = $this->chats->unreadCounts($account, $page->modelKeys());
+        $page->each(fn (Task $task) => $task->setAttribute('unread_comments_count', $unread[$task->id] ?? 0));
+
         return [
-            'tasks' => $perPage ? $query->paginate($perPage)->withQueryString() : $query->get(),
+            'tasks' => $tasks,
             'status_counts' => $statusCounts,
         ];
     }

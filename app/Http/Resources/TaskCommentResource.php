@@ -25,6 +25,7 @@ class TaskCommentResource extends JsonResource
             'author' => $this->author ? [
                 'id' => $this->author->id,
                 'fullname' => $this->author->fullname,
+                'username' => $this->author->username,
                 'role' => $this->author->role ? [
                     'code_role' => $this->author->role->code_role,
                     'name' => $this->author->role->name,

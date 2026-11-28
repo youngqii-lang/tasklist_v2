@@ -42,6 +42,8 @@ class TaskResource extends JsonResource
             'requires_review' => $this->requires_review,
             'evidence_required' => $this->evidence_required,
             'evidence_count' => $this->whenCounted('evidences'),
+            // Comments others wrote that the account has not read; only lists fill it, elsewhere it is 0.
+            'unread_comments_count' => (int) ($this->resource->getAttributes()['unread_comments_count'] ?? 0),
             'can_view_detail' => $request->user()->can('view', $this->resource),
             'can_edit' => $request->user()->can('update', $this->resource),
             'can_change_status' => $this->resource->nextStatusesFor($request->user()) !== [],

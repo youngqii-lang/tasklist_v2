@@ -4,6 +4,7 @@
     <div
         x-data="tasklist(@js($config))"
         @tasks-changed.window="refresh()"
+        @chat-read.window="clearUnreadComments($event.detail.taskId)"
         @focus-task-on-board.window="focusTaskOnBoard($event.detail)"
         @pointermove.window="onWindowPointerMove($event)"
         @pointerup.window="onWindowPointerUp($event)"

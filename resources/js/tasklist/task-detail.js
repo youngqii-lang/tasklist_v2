@@ -2,6 +2,7 @@ import Alpine from 'alpinejs';
 import { http } from '../http';
 import { normalizeTask, PRIORITY_LABELS, REVIEW_DECISIONS, STATUS_LABELS } from './contract';
 import { formatting, transitionLabel } from './format';
+import { newRequestId } from './request-id';
 
 const emptyEvidence = () => ({ type: 'file', file: null, url: '', note: '', errors: {}, saving: false });
 const emptyAssignment = () => ({
@@ -19,18 +20,6 @@ const emptyAssignment = () => ({
     selected: [],
     note: '',
 });
-
-/** A new id for each comment the user sends, so a retried request never posts the same comment twice. */
-function newRequestId() {
-    if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
-
-    const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-
-    return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
-}
 
 /**
  * The task detail drawer, opened by an `open-task` event. Every action reloads the task so all views stay in sync.
@@ -424,12 +413,25 @@ export default (config) => ({
 
     /* Comments ------------------------------------------------------------------------------ */
 
+    /** Seeing the comments reads them: the Board card and the Chat menu drop their unread count. */
+    async markCommentsRead() {
+        const taskId = this.taskId;
+
+        try {
+            await http(`${this.url}/comments/read`, { method: 'POST' });
+            window.dispatchEvent(new CustomEvent('chat-read', { detail: { taskId } }));
+        } catch {
+            // The count is cleared on the next read instead.
+        }
+    },
+
     async loadComments() {
         this.comments.loading = true;
         this.comments.error = null;
 
         try {
             this.comments.items = (await http(`${this.url}/comments`)).data;
+            this.markCommentsRead();
         } catch (error) {
             this.comments.error = error.message;
         } finally {

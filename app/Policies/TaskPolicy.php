@@ -95,13 +95,21 @@ class TaskPolicy
     }
 
     /**
-     * Admin and Managers for every division, the Supervisor of the task's division, and its active PICs may comment;
-     * everyone else reads the discussion through view(). Whether the task is Done is checked by TaskCommentService so
-     * the rejection carries its reason.
+     * Admin, Managers, the task's creator, the Supervisor of its owning or a collaborating division, and its active
+     * PICs may comment. Whether the task is Done is checked by TaskCommentService so the rejection carries its reason.
      */
     public function comment(Account $user, Task $task): bool
     {
         return $task->commentableBy($user);
+    }
+
+    /**
+     * The discussion is read only by those who take part in it and by PICs released from the task; seeing a task
+     * does not open its discussion.
+     */
+    public function viewComments(Account $user, Task $task): bool
+    {
+        return $task->discussionVisibleTo($user);
     }
 
     /**

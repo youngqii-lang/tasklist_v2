@@ -50,6 +50,7 @@ class TasklistController extends Controller
                     'timeline' => route('api.tasks.schedule'),
                     'calendar' => route('api.tasks.calendar'),
                     'agendas' => route('api.calendar-events.store'),
+                    'chats' => route('chats.index'),
                     'agenda_options' => route('api.calendar-events.options'),
                 ],
                 'evidence' => [

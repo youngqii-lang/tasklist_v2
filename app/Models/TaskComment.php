@@ -22,6 +22,16 @@ class TaskComment extends Model
     /** @use HasFactory<TaskCommentFactory> */
     use HasFactory, SoftDeletes;
 
+    /**
+     * The content is stored encrypted with the application key; only the application can read it.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['content' => 'encrypted'];
+    }
+
     protected static function booted(): void
     {
         static::saving(function (TaskComment $comment) {

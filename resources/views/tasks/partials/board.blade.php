@@ -87,6 +87,15 @@
                                 <div class="flex items-start gap-1.5">
                                     <svg x-show="canDrag(task)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="mt-0.5 size-4 shrink-0 text-slate-300" aria-hidden="true"><circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" /><circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" /><circle cx="9" cy="18" r="1.5" /><circle cx="15" cy="18" r="1.5" /></svg>
                                     <p class="line-clamp-2 flex-1 text-sm font-semibold text-slate-900" x-text="task.title"></p>
+                                    <span
+                                        x-show="task.unread_comments_count"
+                                        class="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-burgundy-600 px-1.5 py-0.5 text-[10px] font-bold text-white"
+                                        :title="task.unread_comments_count + ' komentar baru belum dibaca'"
+                                        :aria-label="task.unread_comments_count + ' komentar baru belum dibaca'"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+                                        <span x-text="task.unread_comments_count > 99 ? '99+' : task.unread_comments_count"></span>
+                                    </span>
                                     <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ring-1" :class="priorityBadge(task.priority)" x-text="task.priority_label"></span>
                                 </div>
                                 <p class="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-slate-500" :title="divisionNames(task)">

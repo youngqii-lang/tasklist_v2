@@ -37,7 +37,7 @@
             <template x-for="task in table.tasks" :key="'m-' + task.id">
                 <li @click="onTableRowClick($event, task)" class="cursor-pointer px-4 py-3 active:bg-burgundy-50/60">
                     <div class="flex items-start justify-between gap-2">
-                        <p class="text-sm font-semibold text-slate-900" x-text="task.title"></p>
+                        <p class="text-sm font-semibold text-slate-900"><span x-text="task.title"></span><span x-show="task.unread_comments_count" class="ml-1.5 inline-flex items-center rounded-full bg-burgundy-600 px-1.5 py-px align-middle text-[10px] font-bold text-white" :title="task.unread_comments_count + ' komentar baru belum dibaca'" x-text="'💬 ' + task.unread_comments_count"></span></p>
                         <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ring-1" :class="priorityBadge(task.priority)" x-text="task.priority_label"></span>
                     </div>
                     <p class="mt-0.5 truncate text-xs text-slate-500" x-text="(task.division?.name ?? '—') + (collaboratorBadge(task) ? ' ' + collaboratorBadge(task) : '') + ' · ' + picNames(task)"></p>
@@ -88,6 +88,7 @@
                     >
                         <td class="max-w-xs px-4 py-3">
                             <button type="button" @click="openTask(task.id)" class="line-clamp-2 text-left font-medium text-slate-900 hover:text-burgundy-700 hover:underline" x-text="task.title"></button>
+                            <span x-show="task.unread_comments_count" class="ml-1.5 inline-flex items-center rounded-full bg-burgundy-600 px-1.5 py-px align-middle text-[10px] font-bold text-white" :title="task.unread_comments_count + ' komentar baru belum dibaca'" x-text="'💬 ' + task.unread_comments_count"></span>
                             <span x-show="task.evidences_count > 0" class="text-[11px] text-slate-500" x-text="task.evidences_count + ' evidence'"></span>
                         </td>
                         <td class="px-4 py-3 whitespace-nowrap text-slate-600" :title="divisionNames(task)">

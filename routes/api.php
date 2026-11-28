@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Calendar\CalendarEventController;
+use App\Http\Controllers\Chat\ChatController;
 use App\Http\Controllers\Task\TaskController;
 use App\Http\Controllers\Task\TaskMonitoringController;
 use App\Models\CalendarEvent;
@@ -8,6 +9,11 @@ use App\Models\Task;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
+    Route::prefix('chats')->name('api.chats.')->group(function () {
+        Route::get('/', [ChatController::class, 'index'])->name('index');
+        Route::get('/unread', [ChatController::class, 'unread'])->name('unread');
+    });
+
     Route::prefix('calendar-events')->name('api.calendar-events.')->group(function () {
         Route::get('/options', [CalendarEventController::class, 'options'])
             ->can('create', CalendarEvent::class)
@@ -91,8 +97,12 @@ Route::middleware('auth')->group(function () {
             ->name('evidences.preview');
         Route::get('/{task}/comments', [TaskController::class, 'comments'])
             ->whereNumber('task')
-            ->can('view', 'task')
+            ->can('viewComments', 'task')
             ->name('comments.index');
+        Route::post('/{task}/comments/read', [ChatController::class, 'markRead'])
+            ->whereNumber('task')
+            ->can('viewComments', 'task')
+            ->name('comments.read');
         Route::post('/{task}/comments', [TaskController::class, 'storeComment'])
             ->whereNumber('task')
             ->can('comment', 'task')

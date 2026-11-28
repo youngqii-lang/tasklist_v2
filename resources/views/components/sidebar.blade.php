@@ -33,6 +33,20 @@
                     Tasklist
                 </x-sidebar-link>
             @endcan
+            <x-sidebar-link :href="route('chats.index')" :active="request()->routeIs('chats.*')" class="mt-1">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span class="flex-1">Chat</span>
+                <span
+                    x-data="chatBadge(@js(route('api.chats.unread')))"
+                    x-show="total > 0"
+                    x-cloak
+                    class="flex min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold text-burgundy-700"
+                    x-text="total > 99 ? '99+' : total"
+                    :aria-label="total + ' pesan belum dibaca'"
+                ></span>
+            </x-sidebar-link>
         </div>
 
         <div>

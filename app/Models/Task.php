@@ -317,12 +317,73 @@ class Task extends Model
     }
 
     /**
-     * Who takes part in the task's discussion: Admin and Managers for every division, the Supervisor of its division,
-     * and its active PICs. A PIC who was released, and anyone else, only reads it.
+     * Who takes part in the task's discussion (its chat): Admin and Managers, the task's creator, the Supervisor of its
+     * owning or a collaborating division, and its active PICs. A PIC who was released only reads it.
      */
     public function commentableBy(Account $account): bool
     {
-        return $this->managedBy($account) || $this->assignedTo($account);
+        return $account->is_active
+            && ($account->isAdmin()
+                || $account->isManager()
+                || $this->creator_id === $account->id
+                || $this->supervisedBy($account)
+                || $this->assignedTo($account));
+    }
+
+    /**
+     * Who may read the discussion: everyone who takes part in it, plus PICs who were released from the task. Other
+     * accounts see the task but not its discussion.
+     */
+    public function discussionVisibleTo(Account $account): bool
+    {
+        return $this->commentableBy($account)
+            || ($account->is_active && $this->assignments()->where('account_id', $account->id)->exists());
+    }
+
+    /**
+     * Same rule as discussionVisibleTo(), as a query.
+     */
+    public function scopeDiscussionVisibleTo(Builder $query, Account $account): void
+    {
+        if (! $account->is_active) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        if ($account->isAdmin() || $account->isManager()) {
+            return;
+        }
+
+        $query->where(fn (Builder $query) => $query
+            ->where('creator_id', $account->id)
+            ->orWhereIn('id', TaskAssignment::query()->select('task_id')->where('account_id', $account->id))
+            ->when($account->isSupervisor() && $account->division_id !== null, fn (Builder $query) => $query
+                ->orWhere('division_id', $account->division_id)
+                ->orWhereHas('collaboratingDivisions', fn (Builder $query) => $query->whereKey($account->division_id))));
+    }
+
+    /**
+     * Whether the account is the Supervisor of the task's owning division or of one of its collaborating divisions.
+     */
+    private function supervisedBy(Account $account): bool
+    {
+        if (! $account->isSupervisor() || $account->division_id === null) {
+            return false;
+        }
+
+        if ($this->division_id === $account->division_id) {
+            return true;
+        }
+
+        return $this->relationLoaded('collaboratingDivisions')
+            ? $this->collaboratingDivisions->contains('id', $account->division_id)
+            : $this->collaboratingDivisions()->whereKey($account->division_id)->exists();
+    }
+
+    public function commentReads(): HasMany
+    {
+        return $this->hasMany(TaskCommentRead::class);
     }
 
     /**
