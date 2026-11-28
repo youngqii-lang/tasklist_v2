@@ -7,7 +7,6 @@ use App\Http\Requests\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class LoginController extends Controller
@@ -25,13 +24,7 @@ class LoginController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        $credentials = $request->only('username', 'password');
-
-        if (! Auth::attempt($credentials)) {
-            throw ValidationException::withMessages([
-                'username' => 'Username atau password salah.',
-            ]);
-        }
+        $request->authenticate();
 
         $request->session()->regenerate();
 

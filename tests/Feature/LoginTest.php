@@ -133,6 +133,69 @@ class LoginTest extends TestCase
         $this->assertTrue($manager->isManager());
     }
 
+    /**
+     * Send a wrong password for the username the given number of times.
+     */
+    protected function failLogin(string $username, int $times): void
+    {
+        for ($attempt = 0; $attempt < $times; $attempt++) {
+            $this->from(route('login'))->post(route('login.store'), ['username' => $username, 'password' => 'salah']);
+        }
+    }
+
+    public function test_five_failed_logins_lock_the_username_for_thirty_seconds(): void
+    {
+        $this->freezeTime();
+        Account::factory()->create(['username' => 'budi']);
+
+        $this->failLogin('budi', 4);
+
+        $this->from(route('login'))->post(route('login.store'), ['username' => 'budi', 'password' => 'salah'])
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['username' => 'Terlalu banyak percobaan login. Coba lagi dalam 30 detik.']);
+
+        // Even the right password waits until the lockout ends.
+        $this->from(route('login'))->post(route('login.store'), ['username' => 'budi', 'password' => 'password'])
+            ->assertSessionHasErrors('username');
+        $this->assertGuest();
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Coba lagi dalam', false)
+            ->assertSee('wait: 30', false)
+            ->assertSee('Tunggu 30 detik');
+
+        $this->travel(31)->seconds();
+
+        $this->post(route('login.store'), ['username' => 'budi', 'password' => 'password'])
+            ->assertRedirect(route('tasks.index'));
+        $this->assertAuthenticated();
+    }
+
+    public function test_the_lockout_only_applies_to_that_username(): void
+    {
+        Account::factory()->create(['username' => 'budi']);
+        Account::factory()->create(['username' => 'sari']);
+
+        $this->failLogin('budi', 5);
+
+        $this->post(route('login.store'), ['username' => 'sari', 'password' => 'password'])
+            ->assertRedirect(route('tasks.index'));
+    }
+
+    public function test_a_successful_login_clears_the_failed_attempts(): void
+    {
+        $account = Account::factory()->create(['username' => 'budi']);
+
+        $this->failLogin('budi', 4);
+        $this->post(route('login.store'), ['username' => 'budi', 'password' => 'password'])->assertRedirect(route('tasks.index'));
+        $this->post(route('logout'));
+
+        $this->failLogin('budi', 4);
+        $this->post(route('login.store'), ['username' => 'budi', 'password' => 'password'])->assertRedirect(route('tasks.index'));
+        $this->assertAuthenticatedAs($account);
+    }
+
     public function test_register_route_does_not_exist(): void
     {
         $this->get('/register')->assertNotFound();
